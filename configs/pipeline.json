@@ -1,0 +1,29 @@
+{
+  "description": "Initial splat-to-mesh conversion pipeline.",
+  "inputs": {
+    "splat_pattern": "exports/**/*.ply",
+    "checkpoint_pattern": "outputs/**/config.yml"
+  },
+  "methods": [
+    {
+      "name": "rendered_depth_fusion",
+      "type": "depth_fusion",
+      "depth_frames": 200,
+      "voxel_size": 0.01,
+      "truncation": 0.04
+    },
+    {
+      "name": "point_poisson",
+      "type": "poisson",
+      "normal_estimation_neighbors": 32,
+      "poisson_depth": 9
+    },
+    {
+      "name": "sugar_surface",
+      "type": "surface_regularized_splats",
+      "regularization": "sdf",
+      "mesh_resolution": 512
+    }
+  ],
+  "metrics": ["vertices", "faces", "bbox", "file_bytes", "psnr_delta", "chamfer_distance", "normal_consistency"]
+}
