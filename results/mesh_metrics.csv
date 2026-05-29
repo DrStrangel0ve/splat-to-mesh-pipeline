@@ -1,0 +1,13 @@
+path,type,file_bytes,vertices,faces,bbox
+meshes\bounding_boxes\open_close_scanparayzo_ncc_0_90\open_close_scanparayzo_ncc_0_90.obj,obj,441,8,6,"[[-3.31047606, -0.05595852, -11.25385857], [0.58758271, 52.21923828, 1.04772234]]"
+meshes\bounding_boxes\open_close_scanparayzo_ncc_0_95\open_close_scanparayzo_ncc_0_95.obj,obj,429,8,6,"[[-1.27629936, 1.51455748, -0.68996251], [0.44949356, 2.56737566, 0.59361494]]"
+meshes\bounding_boxes\open_close_scanparayzo_ncc_0_99\open_close_scanparayzo_ncc_0_99.obj,obj,437,8,6,"[[-8.50316048, 35.15196228, -0.3798207], [6.71618366, 41.171875, 1.75137496]]"
+meshes\bounding_boxes\open_mid_baios_statue_keep_all\open_mid_baios_statue_keep_all.obj,obj,437,8,6,"[[-4.18432283, 14.44979858, -1.20603561], [7.75247383, 37.98207474, 8.62159824]]"
+meshes\bounding_boxes\open_mid_baios_statue_ncc_0_75\open_mid_baios_statue_ncc_0_75.obj,obj,437,8,6,"[[-0.89242852, 10.13878059, -0.46355361], [0.17397162, 12.47141361, 0.63135701]]"
+meshes\bounding_boxes\open_mid_baios_statue_ncc_0_90\open_mid_baios_statue_ncc_0_90.obj,obj,433,8,6,"[[-2.13475704, -0.60467577, -2.51299119], [3.82997823, 5.90773058, 6.55027008]]"
+meshes\bounding_boxes\open_mid_baios_statue_ncc_0_95\open_mid_baios_statue_ncc_0_95.obj,obj,433,8,6,"[[-2.02539039, -0.61720788, -2.37900949], [4.31245708, 6.17241287, 6.26094866]]"
+meshes\bounding_boxes\open_mid_baios_statue_ncc_0_99\open_mid_baios_statue_ncc_0_99.obj,obj,425,8,6,"[[-1.0418402, 3.80077624, 0.00676789], [0.23957078, 4.10556746, 0.25959975]]"
+meshes\bounding_boxes\open_wide_gimbal_fence_ncc_0_75\open_wide_gimbal_fence_ncc_0_75.obj,obj,441,8,6,"[[-0.52059561, 2.01725125, -59.85546494], [1.76672077, 52.83633804, 25.33340073]]"
+meshes\bounding_boxes\open_wide_gimbal_fence_ncc_0_90\open_wide_gimbal_fence_ncc_0_90.obj,obj,437,8,6,"[[-0.42827928, 4.00934505, -16.20317841], [0.19835243, 21.42255783, 5.17595673]]"
+meshes\bounding_boxes\open_wide_gimbal_fence_ncc_0_95\open_wide_gimbal_fence_ncc_0_95.obj,obj,429,8,6,"[[-2.72311902, 8.39853668, -1.01979971], [0.20632146, 9.68664551, 3.51230907]]"
+meshes\bounding_boxes\open_wide_gimbal_fence_ncc_0_99\open_wide_gimbal_fence_ncc_0_99.obj,obj,429,8,6,"[[-0.25069481, 8.50316811, -6.08063173], [0.16307706, 9.545928, 3.16062737]]"

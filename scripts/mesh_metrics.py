@@ -4,8 +4,10 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import glob
 import json
+import struct
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +16,7 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", help="Mesh paths or glob patterns.")
     parser.add_argument("--markdown", action="store_true", help="Emit a Markdown table.")
+    parser.add_argument("--csv", type=Path, default=None, help="Optional CSV output path.")
     return parser.parse_args()
 
 
@@ -74,12 +77,59 @@ def read_ply_header(path: Path) -> tuple[list[str], int]:
     raise ValueError(f"{path} does not contain a complete PLY header")
 
 
+PLY_SCALAR_FORMATS = {
+    "char": ("b", 1),
+    "int8": ("b", 1),
+    "uchar": ("B", 1),
+    "uint8": ("B", 1),
+    "short": ("h", 2),
+    "int16": ("h", 2),
+    "ushort": ("H", 2),
+    "uint16": ("H", 2),
+    "int": ("i", 4),
+    "int32": ("i", 4),
+    "uint": ("I", 4),
+    "uint32": ("I", 4),
+    "float": ("f", 4),
+    "float32": ("f", 4),
+    "double": ("d", 8),
+    "float64": ("d", 8),
+}
+
+
+def binary_vertex_bounds(path: Path, header_bytes: int, vertices: int, vertex_properties: list[tuple[str, str]]) -> list[list[float]] | None:
+    names = [name for _, name in vertex_properties]
+    if not {"x", "y", "z"}.issubset(names):
+        return None
+    stride = sum(PLY_SCALAR_FORMATS[property_type][1] for property_type, _ in vertex_properties)
+    offsets: dict[str, tuple[int, str]] = {}
+    offset = 0
+    for property_type, name in vertex_properties:
+        fmt, size = PLY_SCALAR_FORMATS[property_type]
+        offsets[name] = (offset, fmt)
+        offset += size
+
+    bounds: list[list[float]] | None = None
+    with path.open("rb") as handle:
+        handle.seek(header_bytes)
+        for _ in range(vertices):
+            row = handle.read(stride)
+            if len(row) != stride:
+                break
+            xyz = []
+            for name in ("x", "y", "z"):
+                prop_offset, fmt = offsets[name]
+                xyz.append(float(struct.unpack_from("<" + fmt, row, prop_offset)[0]))
+            bounds = update_bounds(bounds, (xyz[0], xyz[1], xyz[2]))
+    return bounds
+
+
 def ply_metrics(path: Path) -> dict[str, Any]:
     header, header_bytes = read_ply_header(path)
     fmt = "unknown"
     vertices = 0
     faces = 0
-    vertex_properties: list[str] = []
+    vertex_properties: list[tuple[str, str]] = []
     in_vertex = False
     for line in header:
         parts = line.split()
@@ -92,13 +142,14 @@ def ply_metrics(path: Path) -> dict[str, Any]:
             faces = int(parts[2])
             in_vertex = False
         elif in_vertex and len(parts) == 3 and parts[0] == "property":
-            vertex_properties.append(parts[2])
+            vertex_properties.append((parts[1], parts[2]))
 
     bounds: list[list[float]] | None = None
-    if fmt == "ascii" and {"x", "y", "z"}.issubset(vertex_properties):
-        x_idx = vertex_properties.index("x")
-        y_idx = vertex_properties.index("y")
-        z_idx = vertex_properties.index("z")
+    vertex_names = [name for _, name in vertex_properties]
+    if fmt == "ascii" and {"x", "y", "z"}.issubset(vertex_names):
+        x_idx = vertex_names.index("x")
+        y_idx = vertex_names.index("y")
+        z_idx = vertex_names.index("z")
         with path.open("r", encoding="utf-8", errors="replace") as handle:
             handle.seek(header_bytes)
             for _ in range(vertices):
@@ -106,6 +157,9 @@ def ply_metrics(path: Path) -> dict[str, Any]:
                 if len(parts) > max(x_idx, y_idx, z_idx):
                     xyz = (float(parts[x_idx]), float(parts[y_idx]), float(parts[z_idx]))
                     bounds = update_bounds(bounds, xyz)
+    elif fmt == "binary_little_endian":
+        if all(property_type in PLY_SCALAR_FORMATS for property_type, _ in vertex_properties):
+            bounds = binary_vertex_bounds(path, header_bytes, vertices, vertex_properties)
 
     return {
         "path": str(path),
@@ -135,9 +189,23 @@ def print_markdown(rows: list[dict[str, Any]]) -> None:
         print(f"| `{row['path']}` | {row['type']} | {row['vertices']} | {row['faces']} | {row['file_bytes']} | `{bbox}` |")
 
 
+def write_csv(rows: list[dict[str, Any]], path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = ["path", "type", "file_bytes", "vertices", "faces", "bbox"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for row in rows:
+            payload = dict(row)
+            payload["bbox"] = json.dumps(row.get("bbox"))
+            writer.writerow({field: payload.get(field) for field in fieldnames})
+
+
 def main() -> None:
     args = parse_args()
     rows = [metrics_for(path) for path in expand_paths(args.paths) if path.exists()]
+    if args.csv:
+        write_csv(rows, args.csv)
     if args.markdown:
         print_markdown(rows)
     else:
